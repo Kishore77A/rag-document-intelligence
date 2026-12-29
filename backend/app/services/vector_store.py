@@ -51,3 +51,33 @@ def store_chunks(
         "stored_chunks": len(chunks),
         "collection": collection.name
     }
+
+def search_chunks(
+    query_embedding: list[float],
+    n_results: int = 3
+):
+    if not query_embedding:
+        raise ValueError("Query embedding cannot be empty.")
+
+    total_records = collection.count()
+
+    if total_records == 0:
+        return []
+
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=min(n_results, total_records),
+        include=["documents", "metadatas", "distances"]
+    )
+
+    matches = []
+
+    for i in range(len(results["ids"][0])):
+        matches.append({
+            "document": results["documents"][0][i],
+            "metadata": results["metadatas"][0][i],
+            "distance": results["distances"][0][i]
+        })
+
+    return matches
+
